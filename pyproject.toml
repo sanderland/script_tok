@@ -33,6 +33,8 @@ dependencies = [
 # Downstream LM eval (nanochat-based, pulls torch + nanochat). Opt-in so the
 # core tokenizer library stays lightweight: `uv sync --extra downstream`.
 downstream = ["pynanochat"]
+# Implicit Neural Tokenizers (arXiv:2612.26601): `uv sync --extra int`.
+int = ["torch>=2.5", "safetensors>=0.4"]
 
 [project.scripts]
 train = "script_bpe.train:main"

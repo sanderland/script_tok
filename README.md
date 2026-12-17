@@ -75,6 +75,19 @@ uv run train --corpus kor_hang_300mb -n 64000 --pretokenizer scriptenc_cb --mode
 
 Unigram training can use [Sparse L1 Unigram](https://google.github.io/sentencepiece/doc/sparse_l1_unigram/) instead of the default EM and Viterbi pruning by passing `--sparse_l1` (or setting `UnigramTrainerConfig(sparse_l1=True)`). It prunes with soft-thresholded EM, `w = max(0, E[count] - lambda)`, and refits probabilities at the end (`post_l1_debias`).
 
+### Implicit Neural Tokenizers
+
+`script_bpe.tokenizers.int` ports the inference side of [Implicit Neural Tokenizers](https://arxiv.org/abs/2612.26601) ([upstream code](https://github.com/bminixhofer/implicit-neural-tokenizers)): load a pretrained INT, reconstruct the static tokenizer at any point of its embedding space, and tokenize with the Uni-context-gram Viterbi without the network. RL training and the LLM hypernetwork are not ported. Needs `uv sync --extra int`.
+
+```python
+from script_bpe.tokenizers.int.model import INTModel
+
+model = INTModel.from_pretrained("benjamin/int-1000")  # int-10 / int-100 are smaller
+e = 0.5 * model.to_embedding("openai-community/gpt2") + 0.5 * model.to_embedding("BAAI/bge-m3")
+tok = model.from_embedding(e)
+tok.tokenize("Implicit Neural Tokenizers"); tok.save("out_dir")  # INTTokenizer.load("out_dir") needs no torch
+```
+
 ### Reproducing Paper Results
 
 The `paper_utils/` directory contains scripts to reproduce paper results from scratch:
